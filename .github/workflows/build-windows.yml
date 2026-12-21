@@ -1,0 +1,93 @@
+name: Build VST3 (Windows x64)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilar VST3 e rodar testes
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Configurar CMake (Visual Studio 2022, x64)
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DUVE_BUILD_TESTS=ON
+
+      - name: Compilar o plugin VST3
+        run: cmake --build build --config Release --target UltimateVocalEngine_VST3 --parallel
+
+      - name: Compilar os testes DSP
+        run: cmake --build build --config Release --target UVETests --parallel
+
+      - name: Rodar testes DSP
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path build -Recurse -Filter UVETests.exe | Select-Object -First 1
+          if (-not $exe) { Write-Error "UVETests.exe não encontrado"; exit 1 }
+          & $exe.FullName | Tee-Object -FilePath test_results.txt
+          if ($LASTEXITCODE -ne 0) { Write-Error "Testes DSP falharam"; exit 1 }
+
+      - name: Verificar o VST3 gerado
+        shell: pwsh
+        run: |
+          $vst = Get-ChildItem -Path build -Recurse -Filter "Ultimate Vocal Engine.vst3" -Directory | Select-Object -First 1
+          if (-not $vst) { Write-Error "Bundle .vst3 não encontrado"; exit 1 }
+          Write-Host "VST3 gerado em: $($vst.FullName)"
+          Get-ChildItem -Recurse $vst.FullName | ForEach-Object { Write-Host $_.FullName }
+
+      - name: Ferramentas MSVC (dumpbin)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: "Diagnóstico: dependências da DLL (dumpbin)"
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $vst = Get-ChildItem -Path build -Recurse -Filter "Ultimate Vocal Engine.vst3" -Directory | Select-Object -First 1
+          $dll = Get-ChildItem -Path $vst.FullName -Recurse -Filter "Ultimate Vocal Engine.vst3" -File | Select-Object -First 1
+          Write-Host "DLL: $($dll.FullName)"
+          dumpbin /dependents $dll.FullName | Tee-Object -FilePath diag_dependents.txt
+          dumpbin /exports $dll.FullName | Tee-Object -FilePath diag_exports.txt
+
+      - name: "Diagnóstico: validação VST3 (pluginval)"
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $url = "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip"
+          Invoke-WebRequest -Uri $url -OutFile pluginval.zip
+          Expand-Archive -Path pluginval.zip -DestinationPath pluginval -Force
+          $vst = Get-ChildItem -Path build -Recurse -Filter "Ultimate Vocal Engine.vst3" -Directory | Select-Object -First 1
+          $exe = Get-ChildItem -Path pluginval -Recurse -Filter "pluginval.exe" | Select-Object -First 1
+          & $exe.FullName --strictness-level 5 --skip-gui-tests --validate "$($vst.FullName)" 2>&1 | Tee-Object -FilePath diag_pluginval.txt
+          Write-Host "pluginval exit code: $LASTEXITCODE"
+
+      - name: Publicar diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostico-vst3
+          path: |
+            diag_*.txt
+          if-no-files-found: warn
+
+      - name: Publicar o VST3 (download)
+        uses: actions/upload-artifact@v4
+        with:
+          name: UltimateVocalEngine-VST3-Windows
+          path: |
+            build/**/Ultimate Vocal Engine.vst3
+          if-no-files-found: error
+
+      - name: Publicar o relatório dos testes
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-dos-testes
+          path: test_results.txt
+          if-no-files-found: warn
