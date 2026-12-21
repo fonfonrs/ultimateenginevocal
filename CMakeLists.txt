@@ -1,7 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 project(UltimateVocalEngine VERSION 0.2.0)
 
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 
 include(FetchContent)
 FetchContent_Declare(

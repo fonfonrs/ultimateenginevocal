@@ -301,9 +301,6 @@ namespace UVE
         : AudioProcessorEditor(&p), processor(p), scope(p), display(p), chain(p.apvts), flow(p.apvts)
     {
         setLookAndFeel(&laf);
-        setResizable(true, true);
-        setResizeLimits(1100, 900, 1900, 1300);
-        setSize(1280, 1040);
 
         auto& vts = processor.apvts;
 
@@ -435,6 +432,11 @@ namespace UVE
         addAndMakeVisible(tabs);
 
         refreshNameAndButtons();
+
+        setResizable(true, true);
+        setResizeLimits(1100, 900, 1900, 1300);
+        setSize(1280, 1040);
+
         startTimerHz(30);
     }
 
