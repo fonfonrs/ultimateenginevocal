@@ -1,0 +1,56 @@
+      compressor reduction measured = 10.58 dB (expected 10.56)
+[PASS] Compressor VCA: redução de ganho em regime permanente confere com a razão
+[PASS] Compressor: medidor de gain reduction confere
+[PASS] Compressor: sinal abaixo do threshold passa sem alteração
+      recovery level dB  FET=-25.10  VCA=-26.76  Optical=-29.27
+[PASS] Compressor Optical recupera mais devagar que FET (liberação dependente do programa)
+[PASS] Compressor FET e VCA têm resposta diferente
+[PASS] Noise gate: lookahead reportado ao host
+[PASS] Noise gate: ruído entre frases atenuado abaixo de -70 dB
+[PASS] Noise gate: início do sinal não é cortado (lookahead abre o gate antes)
+[PASS] Noise gate: saída finita
+      de-esser reduction at 8 kHz = 4.08 dB
+[PASS] De-esser: reduz sibilância em 8 kHz
+[PASS] De-esser: tom grave (500 Hz) não é afetado
+[PASS] Saturation Tube: drive alto gera saída finita e limitada (peak=0.680)
+[PASS] Saturation Tape: drive alto gera saída finita e limitada (peak=0.614)
+[PASS] Saturation Transistor: drive alto gera saída finita e limitada (peak=0.867)
+[PASS] Saturation: latência do oversampling reportada
+      bypass alignment error = -inf dB relative to signal
+[PASS] Saturation desligada: sinal sai alinhado e sem coloração (erro < -40 dB)
+      echo found at sample 12100 (expected 12100)
+[PASS] Delay: 1/8 em 120 BPM gera eco no tempo exato
+[PASS] Delay: 1/4 em 60 BPM não produz eco antes de 1 s
+      reverb early = -40.0 dB, late = -131.9 dB
+[PASS] Reverb: saída finita
+[PASS] Reverb: cauda ainda presente em 1 s (decay 60%)
+[PASS] Reverb: cauda decai ao longo do tempo
+[PASS] Width: sinal mono (L=R) não sofre alteração de fase ou nível
+[PASS] Width 0%: sinal totalmente lateral vira mono
+[PASS] Mono e 44.1 kHz: processamento finito
+[PASS] Mono e 48 kHz: processamento finito
+[PASS] Mono e 96 kHz: processamento finito
+[PASS] Rap chain sr=44100 block=512: finito=sim peak=0.4309
+[PASS] Rap chain sr=44100 block=1024: finito=sim peak=0.4309
+[PASS] Rap chain sr=48000 block=512: finito=sim peak=0.4309
+[PASS] Rap chain sr=48000 block=1024: finito=sim peak=0.4309
+      reverb max diff between block sizes = 0.000000
+[PASS] Reverb: resultado independe do tamanho do bloco (137 vs 512)
+      delay max diff between block sizes = 0.000000
+[PASS] Delay: resultado independe do tamanho do bloco (137 vs 512)
+      mic Flat->U87 gain at 6 kHz = 3.27 dB (profile +2.5)
+[PASS] Microfone: correção de 6 kHz segue o perfil de destino
+[PASS] Microfone: intensidade 0 % não altera o sinal
+[PASS] Microfone: origem igual ao destino não altera o sinal
+[PASS] Microfone: saída finita com todos os controles no máximo
+      plosive: 1 kHz change = 0.00 dB
+[PASS] Plosivas: agudo (1 kHz) não é alterado
+      plosive: 50 Hz reduction = 4.47 dB
+[PASS] Plosivas: grave forte (50 Hz) é reduzido
+[PASS] Plosivas: saída finita
+[PASS] Mid/Side: codificação e decodificação são exatas (ida e volta)
+[PASS] Mid/Side: sinal mono gera lado zero
+      reverb peak matched=0.2857  oversized-prep=0.2857
+[PASS] Reverb: resultado independe do tamanho preparado (bloco menor que o preparado)
+
+42 passed, 0 failed
